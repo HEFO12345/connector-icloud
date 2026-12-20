@@ -36,7 +36,7 @@ import {
   type ListEntry,
   type SocketLike,
 } from './imap.js';
-import { buildMessage, htmlToText, isValidAddress } from './mime.js';
+import { buildMessage, htmlLinks, htmlToText, isValidAddress } from './mime.js';
 import { SmtpError, smtpSubmit } from './smtp.js';
 
 export type { ConnectFn, SocketLike } from './imap.js';
@@ -386,6 +386,7 @@ export function createWorkerMailService(creds: Creds, opts: WorkerMailOptions = 
         text: truncated ? full.slice(0, max) : full,
         truncated,
         attachments,
+        links: parsed.html ? htmlLinks(parsed.html) : [],
       };
     },
 

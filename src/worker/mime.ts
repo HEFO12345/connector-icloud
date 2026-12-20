@@ -195,6 +195,22 @@ export function buildMessage(from: string, m: OutgoingMail, now: Date = new Date
 
 const ENTITIES: Record<string, string> = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
+/** Lists the https links of an HTML body as { text, url }, in order, without duplicates. */
+export function htmlLinks(html: string, limit = 50): { text: string; url: string }[] {
+  const out: { text: string; url: string }[] = [];
+  const seen = new Set<string>();
+  const re = /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/a\s*>/gi;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html)) && out.length < limit) {
+    const url = (m[1] ?? m[2] ?? '').trim().replace(/&amp;/gi, '&');
+    if (!/^https:\/\/[^\s"'<>]+$/i.test(url) || seen.has(url)) continue;
+    seen.add(url);
+    const text = htmlToText(m[3]).replace(/\s+/g, ' ').trim().slice(0, 120);
+    out.push({ text, url });
+  }
+  return out;
+}
+
 export function htmlToText(html: string): string {
   let s = html;
   s = s.replace(/<(script|style|head)\b[^>]*>[\s\S]*?<\/\1\s*>/gi, '');

@@ -12,7 +12,8 @@ export interface Creds {
 export interface MailFolder { path: string; name: string; specialUse?: string; messages?: number; unseen?: number }
 export interface MailSummary { folder: string; uid: number; subject: string; from: string; to: string[]; date: string; seen: boolean; flagged: boolean; hasAttachments: boolean }
 export interface MailAttachment { filename: string; contentType: string; size: number }
-export interface MailMessage extends MailSummary { cc: string[]; messageId?: string; text: string; /** true when text was cut at maxChars */ truncated: boolean; attachments: MailAttachment[] }
+export interface MailLink { text: string; url: string }
+export interface MailMessage extends MailSummary { cc: string[]; messageId?: string; text: string; /** true when text was cut at maxChars */ truncated: boolean; attachments: MailAttachment[]; /** https links found in the HTML body, in order, de-duplicated */ links?: MailLink[] }
 export interface MailSearchQuery { folder?: string; text?: string; from?: string; to?: string; subject?: string; since?: string; before?: string; unseenOnly?: boolean; limit?: number }
 export interface OutgoingMail { to: string[]; cc?: string[]; bcc?: string[]; subject: string; text: string; html?: string; inReplyTo?: string }
 export interface MailService {
